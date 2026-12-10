@@ -34,5 +34,34 @@ pipeline {
                 }
             }
         }
+
+      stage('Deploy Application') {
+         steps {
+            withCredentials([usernamePassword(
+            credentialsId: 'harbor-admin',
+            usernameVariable: 'HARBOR_USERNAME',
+            passwordVariable: 'HARBOR_PASSWORD'
+        )]) {
+            sh '''
+                docker login 10.0.0.41:8081 \
+                    -u "$HARBOR_USERNAME" \
+                    --password-stdin <<EOF
+                   $HARBOR_PASSWORD
+             EOF
+
+                docker pull 10.0.0.41:8081/devops/git-docker-nginx:${BUILD_NUMBER}
+
+                docker rm -f nginx-cicd-auto || true
+
+                docker run -d \
+                    --name nginx-cicd-auto \
+                    -p 8901:80 \
+                    10.0.0.41:8081/devops/git-docker-nginx:${BUILD_NUMBER}
+
+                docker logout 10.0.0.41:8081
+            '''
+        }
+    }
+}
     }
 }
