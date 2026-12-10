@@ -36,18 +36,15 @@ pipeline {
         }
 
       stage('Deploy Application') {
-         steps {
-            withCredentials([usernamePassword(
+      steps {
+        withCredentials([usernamePassword(
             credentialsId: 'harbor-admin',
             usernameVariable: 'HARBOR_USERNAME',
             passwordVariable: 'HARBOR_PASSWORD'
         )]) {
             sh '''
-                docker login 10.0.0.41:8081 \
-                    -u "$HARBOR_USERNAME" \
-                    --password-stdin <<EOF
-                   $HARBOR_PASSWORD
-             EOF
+                echo "$HARBOR_PASSWORD" | docker login 10.0.0.41:8081 \
+                    -u "$HARBOR_USERNAME" --password-stdin
 
                 docker pull 10.0.0.41:8081/devops/git-docker-nginx:${BUILD_NUMBER}
 
